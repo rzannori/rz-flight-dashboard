@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Ah3wyv1aWNjK0BYYNib3Lud/7KWTX4mcKepc2aLjfU='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iXYP5Ow8QuKYHUlruisFa7P8pDmjMAJxQlMsvwK3Wb0='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -720,23 +720,12 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.25</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.26</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
     <div class="right">
-      <div class="langsel">
-        <button class="flag" id="flagIt" data-lang="it" title="Italiano" aria-label="Italiano">
-          <svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#009246"/><rect width="1" height="2" x="1" fill="#f1f2f1"/><rect width="1" height="2" x="2" fill="#ce2b37"/></svg>
-        </button>
-        <button class="flag" id="flagEn" data-lang="en" title="English" aria-label="English">
-          <svg viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="uj"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ut"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uj)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ut)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>
-        </button>
-        <button class="flag" id="flagFr" data-lang="fr" title="Français" aria-label="Français">
-          <svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#f1f2f1"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>
-        </button>
-        <button class="helpbtn" id="helpBtn" data-i18n-title="help" title="Guida">?</button>
-      </div>
+      <div class="langsel"><button class="helpbtn" id="helpBtn" data-i18n-title="help" title="Guida">?</button></div>
       <div class="actions">
         <button class="filebtn demobtn" id="homeBtn" type="button" data-i18n-title="wl_home" title="Home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="home_btn">Home</span></button>
         <div class="loadmenu" id="loadMenu">
@@ -1068,6 +1057,18 @@
     <div class="card" data-sub="look">
       <h2><span data-i18n="col_h2">Aspetto dashboard</span> <span class="tag">COLORS</span></h2>
       <p class="hint" style="margin-top:0" data-i18n="col_hint">Personalizza i colori principali: le modifiche si applicano subito e restano salvate su questo browser.</p>
+      <div class="row" style="margin-bottom:10px"><div class="fieldl"><label data-i18n="lang_label">Lingua</label>
+      <div class="langsel" style="justify-content:flex-start">
+        <button class="flag" id="flagIt" data-lang="it" title="Italiano" aria-label="Italiano">
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#009246"/><rect width="1" height="2" x="1" fill="#f1f2f1"/><rect width="1" height="2" x="2" fill="#ce2b37"/></svg>
+        </button>
+        <button class="flag" id="flagEn" data-lang="en" title="English" aria-label="English">
+          <svg viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="uj"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ut"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uj)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ut)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+        </button>
+        <button class="flag" id="flagFr" data-lang="fr" title="Français" aria-label="Français">
+          <svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" x="0" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#f1f2f1"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>
+        </button>
+      </div></div></div>
       <div class="row" style="margin-bottom:10px"><div class="fieldl"><label for="modeSel" data-i18n="md_label">Aspetto</label><select id="modeSel" class="resSel"><option value="blue" data-i18n="md_blue">Blu (predefinito)</option><option value="light" data-i18n="md_light">Chiaro (stile RZ)</option><option value="dark" data-i18n="md_dark">Scuro</option></select></div></div>
       <label class="chk" style="margin:0 0 6px"><input type="checkbox" id="animOn"> <span data-i18n="an_on">Animazioni (grafici e numeri)</span></label>
       <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="wlShow"> <span data-i18n="wl_show">Mostra la pagina di benvenuto all'avvio</span></label>
@@ -1336,7 +1337,7 @@ const T_AN={
   sb_therm:["Termiche e distribuzioni","Thermals and distributions","Thermiques et distributions"], sb_radio:["Radio e alimentazione","Radio & power","Radio et alimentation"],
   sb_phases:["Fasi del volo","Flight phases","Phases du vol"], sb_motor:["Salite a motore","Motor climbs","Montées moteur"],
   an_on:["Animazioni (grafici e numeri)","Animations (charts and numbers)","Animations (graphiques et chiffres)"],
-  home_btn:["Home","Home","Accueil"], wl_gyro:["Tocca il quadrante per usare il sensore del telefono","Tap the dial to use the phone sensor","Touchez le cadran pour utiliser le capteur"],
+  lang_label:["Lingua","Language","Langue"], home_btn:["Home","Home","Accueil"], wl_gyro:["Tocca il quadrante per usare il sensore del telefono","Tap the dial to use the phone sensor","Touchez le cadran pour utiliser le capteur"],
   wl_tag:["Analisi dei log di volo · Jeti · GPS","Flight-log analysis · Jeti · GPS","Analyse des logs de vol · Jeti · GPS"], wl_k1:["Leggi dati","Read data","Lire"], wl_k2:["Archivio","Archive","Archives"], wl_arch_all:["Tutti i voli salvati","All saved flights","Tous les vols"], wl_k3:["Voli salvati","Saved flights","Vols"],
   wl_eyebrow:["Benvenuto","Welcome","Bienvenue"], wl_title:["Analizza<br>i tuoi voli","Analyse<br>your flights","Analysez<br>vos vols"],
   wl_sub:["Log Jeti, GPS e archivio in un solo posto. Funziona anche senza internet; i voli li salvi dove vuoi: sul PC o su Google Drive.","Jeti logs, GPS and archive in one place. Works offline too; save your flights where you like: on the PC or on Google Drive.","Logs Jeti, GPS et archive au même endroit. Fonctionne aussi hors ligne ; enregistrez vos vols où vous voulez : sur le PC ou sur Google Drive."],
