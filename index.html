@@ -551,6 +551,9 @@
     .wl-chips{align-items:stretch}.wl-foot{justify-content:center;text-align:center;padding-left:0}.wl-foot #wlVer2{display:none}
   }
   @media(prefers-reduced-motion:reduce){.wk,.wp{transition:none}}
+  @media(max-width:380px){.rail-nav{gap:2px!important}.rail{padding:8px 5px!important}}
+  @media(max-width:340px){.kn{width:31px!important;height:31px!important}.rail .tab,.rail .rbtn{width:33px!important}.kn svg{width:17px!important;height:17px!important}}
+  @media(max-width:380px) and (min-width:341px){.kn{width:35px!important;height:35px!important}.rail .tab,.rail .rbtn{width:37px!important}#railHome{margin-right:4px}}
   .apptitle{cursor:pointer}
 
   /* ---- stile "strumento di bordo": pulsanti in metallo con spia, schede incassate, logo 3D ---- */
@@ -651,12 +654,12 @@
     .wrap{padding-left:10px;padding-right:10px;padding-bottom:104px}
     .rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:76px;flex-direction:row;align-items:center;justify-content:center;padding:8px 10px;border-radius:28px;overflow-x:auto;overflow-y:hidden}
     .rail:hover,.rail:focus-within,.rail.open,.rail.fly:hover,.rail.fly:focus-within{width:auto}
-    .rail-logo,.rail-home{display:none}
+    .rail-logo{display:none}.rail-home{display:contents}#railHome{margin-right:4px}
     .rail-nav{flex-direction:row;gap:8px;width:auto;padding:0}.rail-bottom{margin:0 0 0 4px}
     .rail .tab,.rail .rbtn{width:auto;height:58px;gap:0}.rail .tl{display:none}
     .kn{width:54px;height:54px}.kn::before{inset:5px}.kn::after{inset:8px}
     .flyout{left:8px;right:8px;width:auto;top:auto!important;bottom:96px}
-    @media(max-width:480px){.kn{width:42px;height:42px}.kn::before{inset:4px}.kn::after{inset:6px}.kn svg{width:22px;height:22px}.rail .tab,.rail .rbtn{height:46px}.rail-nav{gap:4px}.rail{height:64px;padding:8px 6px}.flyout{bottom:84px}.wrap{padding-bottom:92px}}
+    @media(max-width:480px){.kn{width:38px;height:38px}.kn::before{inset:4px}.kn::after{inset:5px}.kn svg{width:20px;height:20px}.rail .tab,.rail .rbtn{height:42px;width:38px;flex:none}.rail-nav{gap:3px}.rail{height:62px;padding:8px 8px;justify-content:space-between}.flyout{bottom:84px}.wrap{padding-bottom:92px}}
     .top{grid-template-columns:1fr;gap:6px;padding:8px 10px;margin-bottom:10px;justify-items:stretch}
     .top .center{text-align:left;order:0;grid-column:auto}
     .apptitle{font-size:1rem;gap:7px}.apptitle .rzmark{width:26px;height:26px}
@@ -679,7 +682,7 @@
   .flighthead:empty{display:none}
   .fh-model{font-size:clamp(1.35rem,4.3vw,1.87rem)}.fh-dev{font-size:.64rem;margin-top:4px;gap:3px 15px}.fh-r{font-size:.52rem}.fh-date{font-size:.67rem}.fh-demo{font-size:.45rem;padding:1px 6px}
   .rail-home{margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid rgba(120,180,240,.3)}
-  @media(min-width:861px){#homeBtn{display:none!important}}
+  #homeBtn{display:none!important}
   .acc-h{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 16px 9px 10px;margin:0 0 12px;border-radius:30px;cursor:pointer;color:#fff;font:800 15px -apple-system,system-ui,"Segoe UI",sans-serif;border:1px solid #0a1420;background:linear-gradient(#5d7390,#2c3d52 48%,#1f2e40 52%,#33465c);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #0a1420,0 8px 12px rgba(0,0,0,.35);transition:filter .15s,transform .12s,box-shadow .12s}
   .acc-h[hidden]{display:none}.acc-h:hover{filter:brightness(1.14)}.acc-h:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #0a1420}
   .acc-h .fic{width:34px;height:34px;border-radius:50%;background:rgba(11,26,43,.55);display:flex;align-items:center;justify-content:center;flex:none;color:#58b4ff}
@@ -719,7 +722,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.19</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.24</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
