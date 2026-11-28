@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vLxftKiYf6coVlD+2ByyLrX3xEde7CT6FkIbQKYmgww='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SaMz5CQpB3yIwyg+Xa1kffREfjLExpV5qrakQc55Bmo='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -721,7 +721,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.28</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.29</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -3530,6 +3530,9 @@ $("#mdBody").addEventListener("click",e=>{ const o=e.target.closest("button[data
   const b=e.target.closest("button[data-mdf]"); if(b){ archF.model=b.dataset.mdf; showSub("ar","ls"); renderArchFilters(); renderArchList(); const l=$("#arList"); if(l&&l.scrollIntoView) l.scrollIntoView({behavior:"smooth",block:"start"}); } });
 /* v1.49 · stampa / PDF dell'Analisi volo (il CSS @media print lascia solo questa pagina, su fondo bianco) */
 $("#prBtn").addEventListener("click",()=>window.print());
+/* campo Modello con elenco: al clic si svuota (il valore resta come suggerimento) così l'elenco mostra tutti i modelli e non solo quello già scritto */
+{ const m=$("#arModel"); m.addEventListener("focus",()=>{ if(m.value){ m.dataset.old=m.value; m.placeholder=m.value; m.value=""; } });
+  m.addEventListener("blur",()=>{ if(!m.value&&m.dataset.old){ m.value=m.dataset.old; } delete m.dataset.old; m.placeholder=""; }); }
 $("#ovSave").addEventListener("click",()=>{ goArchive(); showSub("ar","fold"); renderArchive(); const m=$("#arModel"); if(m){ m.scrollIntoView({block:"center"}); try{ m.focus({preventScroll:true}); }catch(e){} } });
 function renderArchive(){ renderModels(); renderArchFolder(); renderArchSave(); renderArchFilters(); renderArchList(); renderCompare(); renderTrend(); try{ renderWelcome(); }catch(e){} }
 
