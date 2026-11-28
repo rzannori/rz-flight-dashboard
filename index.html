@@ -1,8 +1,9 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7yOUtOWVLSVQyVsMbioEh2GIEtvhj+0vl8OnKLbEMAQ='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W2zaMglQ2BDUg1k+U6U8uIJP58v2KTjU4veZ0eXtir8='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
+<link rel="preload" as="image" href="pilot.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- PWA / installazione su iPhone (Safari → Condividi → Aggiungi alla schermata Home) -->
 <link rel="manifest" href="manifest.json">
@@ -502,6 +503,7 @@
   .wk-stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-height:360px}
   .wk-side{display:flex;flex-direction:column;gap:clamp(18px,6vh,60px);align-items:center}
   .wk-mid{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .wk-pilot{opacity:0;transition:opacity .4s}.wk-pilot.ok{opacity:1}
   .wk-pilot{width:clamp(240px,min(46vw,70vh),640px);height:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));user-select:none;pointer-events:none}
   .wkw.on{z-index:30}
   .wkw{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -732,7 +734,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.15</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.16</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -2884,7 +2886,8 @@ function bkImport(file){
 }
 /* ---------- welcome page ---------- */
 function welcomeOn(){ try{ return localStorage.getItem("fd_welcome")!=="0"; }catch(e){ return true; } }
-function introWelcome(){ const w=$("#welcome"); if(!w) return; w.classList.remove("intro"); if(animOn()){ void w.offsetWidth; w.classList.add("intro"); } }
+function introWelcome(){ const w=$("#welcome"); if(!w) return; w.classList.remove("intro"); const im=w.querySelector(".wk-pilot"); const go=()=>{ if(im) im.classList.add("ok"); if(animOn()){ void w.offsetWidth; w.classList.add("intro"); } };
+  if(im&&!im.complete){ let d=false; const once=()=>{ if(!d){ d=true; go(); } }; im.addEventListener("load",once,{once:true}); setTimeout(once,1500); } else go(); }
 function hideWelcome(){ const w=$("#welcome"); if(!w||w.hidden) return; w.hidden=true; const st=$("#wkStage"); if(st){ st.classList.remove("open"); st.querySelectorAll(".wkw.on").forEach(x=>x.classList.remove("on")); } document.body.style.overflow=""; }
 function showWelcome(){ const w=$("#welcome"); if(!w) return; renderWelcome(); introWelcome(); w.hidden=false; document.body.style.overflow="hidden"; w.scrollTop=0; }
 function goArchive(model){ hideWelcome(); if(gdOk()&&!archDrvBusy&&!ARCH_DRV.length) archReloadDrive(); if(model!==undefined){ archF.model=model; } const tb=document.querySelector('.tab[data-p="ar"]'); if(tb) tb.click(); showSub("ar",model?"ls":subCur.ar); renderArchive(); }
