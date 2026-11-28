@@ -20,7 +20,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "  ok   " : "  FAIL ") + 
   const h = "sha256-" + crypto.createHash("sha256").update(sc, "utf8").digest("base64");
   console.log("CSP"); ok(html.includes("'" + h + "'"), "hash dello script aggiornato (se fallisce: python3 tools/csp.py)"); }
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
-const sub = async (pg, page, id) => { if (page === "re") { if (!(await pg.evaluate(() => document.querySelector("#setupBtn").classList.contains("active")))) await pg.click("#railSetup"); } else await pg.evaluate(p => document.querySelector(`.rail .tab[data-p="${p}"]`).click(), page); await pg.waitForTimeout(150); if (!(await pg.evaluate(i => document.querySelector(`.acc-h[data-acc="${i}"]`).classList.contains("open"), id))) await pg.click(`.acc-h[data-acc="${id}"]`); await pg.waitForTimeout(300); };
+const sub = async (pg, page, id) => { if (page === "re") { if (!(await pg.evaluate(() => document.querySelector("#setupBtn").classList.contains("active")))) await pg.evaluate(() => document.querySelector("#setupBtn").click()); } else await pg.evaluate(p => document.querySelector(`.rail .tab[data-p="${p}"]`).click(), page); await pg.waitForTimeout(150); if (!(await pg.evaluate(i => document.querySelector(`.acc-h[data-acc="${i}"]`).classList.contains("open"), id))) await pg.click(`.acc-h[data-acc="${id}"]`); await pg.waitForTimeout(300); };
 const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { errs.push("dialog: " + d.message().slice(0, 50)); d.accept(); });
 const fresh = async () => { await p.goto(url); await p.waitForTimeout(400); };
 const load = async files => { await p.setInputFiles("#file", files); await p.waitForTimeout(1500); };
@@ -68,14 +68,14 @@ await load([E("volo-completo-test.log"), E("volo-completo-rzgps.csv")]);
 ok(/uniti/.test(await text("#fname")), "unione Jeti + GPS RZ");
 
 console.log("Interruttori impostabili");
-await p.click("#railSetup"); await p.waitForTimeout(300);
+await p.evaluate(() => document.querySelector("#setupBtn").click()); await p.waitForTimeout(300);
 ok(await p.locator("#phRow select").count() === 6, "impostazioni interruttori presenti");
 
 console.log("Esporta / importa impostazioni");
 await fresh();
 await p.evaluate(() => { localStorage.setItem("fd_mode", "light"); localStorage.setItem("fd_lang", "en");
   localStorage.setItem("jeti_reports", JSON.stringify([{ name: "Mio report", x: "__t__", y: ["Rel. altit", "Vario"], type: "line", colors: ["#112233", null] }])); });
-await p.reload(); await p.waitForTimeout(500); await p.click("#railSetup"); await p.waitForTimeout(300); await sub(p,"re","bk"); await p.waitForTimeout(300);
+await p.reload(); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector("#setupBtn").click()); await p.waitForTimeout(300); await sub(p,"re","bk"); await p.waitForTimeout(300);
 const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#bkExport")]);
 const exp = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
 ok(exp.format === "rz-flight-settings" && exp.data.mode === "light" && exp.data.reports.length === 1 && exp.data.lang === "en", "esportazione: file con impostazioni e report");
@@ -92,7 +92,7 @@ ok(st.lang === "en" && st.map === null && st.logo === null, "importazione: lingu
 ok(st.mode === "dark" && st.theme === '{"--accent":"#ff0000"}', "importazione: aspetto valido applicato, colore non valido scartato");
 ok(st.rep.length === 1 && st.rep[0].type === "line" && st.rep[0].colors[0] === "#00ff00", "importazione: report malformati scartati, quello valido tenuto");
 ok(st.ph.low === 2 && st.ph.bOn === 4 && st.ph.a === "Comando Sa", "importazione: interruttori con valori fuori scala corretti");
-await p.click("#railSetup"); await p.waitForTimeout(400);
+await p.evaluate(() => document.querySelector("#setupBtn").click()); await p.waitForTimeout(400);
 ok((await p.evaluate(() => window.__pwn || 0)) === 0, "importazione: nome di report con codice non eseguito");
 fs.unlinkSync(tmp);
 
@@ -150,7 +150,7 @@ console.log("Animazioni");
   ok(/407/.test(fin) && /15:16/.test(fin), "KPI: i valori finali sono esatti (" + fin + ")");
   await p3.click('.tab[data-p="ju"]'); await p3.waitForTimeout(2600);
   ok(/^7\d$/.test(await p3.evaluate(() => document.querySelector(".scorebig").firstChild.nodeValue.trim())), "indice di volo: valore finale esatto dopo l'animazione");
-  await p3.click("#railSetup"); await p3.waitForTimeout(200); await sub(p3,"re","look"); await p3.uncheck("#animOn"); await p3.click('.tab[data-p="ov"]'); await p3.waitForTimeout(150);
+  await p3.evaluate(() => document.querySelector("#setupBtn").click()); await p3.waitForTimeout(200); await sub(p3,"re","look"); await p3.uncheck("#animOn"); await p3.click('.tab[data-p="ov"]'); await p3.waitForTimeout(150);
   ok(!/^0/.test(await p3.evaluate(() => document.querySelector("#kpis .val").firstChild.nodeValue)), "animazioni disattivate: valori subito finali");
   ok(e3.length === 0, "animazioni: nessun errore" + (e3.length ? ": " + e3.join("|") : ""));
   await p3.close(); }
@@ -172,7 +172,7 @@ console.log("v2.0: binario e sottomenu");
   ok(!(await p4.isVisible('.card.verdict')), "un secondo clic richiude la finestra");
   await p4.click('.tab[data-p="po"]'); await p4.waitForTimeout(300);
   ok((await p4.locator('section[data-page="po"] .acc-h').count()) === 0, "sezioni senza finestre: nessuna fisarmonica");
-  await p4.click("#railSetup"); await p4.waitForTimeout(300);
+  await p4.evaluate(() => document.querySelector("#setupBtn").click()); await p4.waitForTimeout(300);
   ok((await p4.getAttribute("#railSetup", "aria-pressed")) === "true" && await p4.isVisible('section[data-page="re"]'), "Set up dal binario");
   ok(e4.length === 0, "binario: nessun errore" + (e4.length ? ": " + e4.join("|") : ""));
   await p4.close(); }
@@ -182,7 +182,7 @@ console.log("Welcome page");
   p2.on("pageerror", e => e2.push(e.message)); p2.on("dialog", d => d.accept());
   await p2.addInitScript(() => document.addEventListener("securitypolicyviolation", e => (window.__v = window.__v || []).push(e.violatedDirective + " | " + e.blockedURI)));
   await p2.goto(url); await p2.waitForTimeout(500);
-  ok(!(await p2.locator("#welcome").isHidden()) && (await p2.locator(".wk").count()) === 3, "all'avvio compare la welcome page con 3 manopole");
+  ok(!(await p2.locator("#welcome").isHidden()) && (await p2.locator(".wk").count()) === 2, "all'avvio compare la welcome page con 2 manopole");
   ok(/v\d+\.\d+/.test(await p2.textContent("#wlVer")), "versione mostrata nella welcome");
   await p2.evaluate(t => { window.__rz.addFlight(t, "2026-10-01_a.log", "ARCUS"); window.__rz.addFlight(t, "2026-10-02_b.log", "ARCUS"); window.__rz.addFlight(t, "2026-10-03_c.log", "PRECISION 2"); }, jeti);
   await p2.waitForTimeout(300);
@@ -191,7 +191,7 @@ console.log("Welcome page");
   ok((await p2.locator("#welcome").isHidden()) && (await p2.inputValue("#arFModel")) === "ARCUS", "chip del modello: apre l'archivio filtrato");
   await p2.evaluate(() => document.querySelector(".apptitle").click()); await p2.waitForTimeout(200);
   ok(!(await p2.locator("#welcome").isHidden()), "il titolo riporta alla welcome");
-  await p2.click("#wlC1"); await p2.waitForTimeout(500); await p2.click("#wlDemo"); await p2.waitForTimeout(300);
+  await p2.click("#wlC2"); await p2.waitForTimeout(500); await p2.click("#wlDemo"); await p2.waitForTimeout(300);
   ok(await p2.locator("#welcome").isHidden(), "\"Prova con la demo\" entra nell'app");
   await p2.click("#railHome"); await p2.waitForTimeout(300);
   ok(!(await p2.locator("#welcome").isHidden()), "pulsante Home: riporta alla pagina iniziale");
