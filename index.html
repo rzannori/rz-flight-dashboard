@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iXYP5Ow8QuKYHUlruisFa7P8pDmjMAJxQlMsvwK3Wb0='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vLxftKiYf6coVlD+2ByyLrX3xEde7CT6FkIbQKYmgww='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -682,6 +682,7 @@
   .fh-model{font-size:clamp(1.35rem,4.3vw,1.87rem)}.fh-dev{font-size:.64rem;margin-top:4px;gap:3px 15px}.fh-r{font-size:.52rem}.fh-date{font-size:.67rem}.fh-demo{font-size:.45rem;padding:1px 6px}
   .rail-home{margin-bottom:14px;padding-bottom:16px;border-bottom:1px solid rgba(120,180,240,.3)}
   #homeBtn{display:none!important}
+  .ovbar{display:flex;justify-content:flex-end;margin-bottom:10px}.ovbar[hidden],#ovSave[hidden]{display:none}
   .acc-h{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 16px 9px 10px;margin:0 0 12px;border-radius:30px;cursor:pointer;color:#fff;font:800 15px -apple-system,system-ui,"Segoe UI",sans-serif;border:1px solid #0a1420;background:linear-gradient(#5d7390,#2c3d52 48%,#1f2e40 52%,#33465c);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #0a1420,0 8px 12px rgba(0,0,0,.35);transition:filter .15s,transform .12s,box-shadow .12s}
   .acc-h[hidden]{display:none}.acc-h:hover{filter:brightness(1.14)}.acc-h:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #0a1420}
   .acc-h .fic{width:34px;height:34px;border-radius:50%;background:rgba(11,26,43,.55);display:flex;align-items:center;justify-content:center;flex:none;color:#58b4ff}
@@ -720,7 +721,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.26</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.28</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -765,12 +766,10 @@
 
   <!-- PAGE 1 -->
   <section data-page="ov">
+    <div class="ovbar"><button class="btn" id="ovSave" type="button" hidden data-i18n="ov_save">Salva in archivio</button></div>
     <div class="kpis" id="kpis"></div>
     <div class="card" style="margin-top:16px">
       <h2><span data-i18n="ov_h2">Quota &amp; salite a motore</span> <span class="tag">ALT / IBAT</span>
-        <span class="resctl"><span data-i18n="detail">Dettaglio</span>
-          <select class="resSel" data-det><option value="400" data-i18n="det_low">Basso</option><option value="1000" data-i18n="det_med">Medio</option><option value="1600" selected data-i18n="det_high">Alto</option><option value="4000" data-i18n="det_max">Massimo</option></select>
-        </span>
       </h2>
       <div class="focusbar" id="focusBar"><span id="focusLabel"></span><button id="focusReset" aria-label="reset">✕</button></div>
       <div class="chart-wrap"><canvas id="mainChart"></canvas><div class="tip" id="tipMain"></div><div class="climbpop" id="climbPop"></div></div>
@@ -990,7 +989,7 @@
     </div>
     <div class="card" data-sub="ls">
       <h2><span data-i18n="ar_list_h">Voli in archivio</span>
-        <span class="resctl"><span data-i18n="ar_model">Modello</span><select id="arFModel" class="resSel"></select></span>
+        <span class="resctl"><button type="button" class="btn ghost" id="arFTag" hidden></button><select id="arFModel" class="resSel" hidden aria-hidden="true"></select></span>
       </h2>
       <p class="hint" style="margin-top:-4px" data-i18n="ar_sel_hint">Seleziona da 2 a 4 voli per confrontarli.</p>
       <div class="scorebest" id="arBest" style="margin-bottom:10px"></div>
@@ -1337,7 +1336,7 @@ const T_AN={
   sb_therm:["Termiche e distribuzioni","Thermals and distributions","Thermiques et distributions"], sb_radio:["Radio e alimentazione","Radio & power","Radio et alimentation"],
   sb_phases:["Fasi del volo","Flight phases","Phases du vol"], sb_motor:["Salite a motore","Motor climbs","Montées moteur"],
   an_on:["Animazioni (grafici e numeri)","Animations (charts and numbers)","Animations (graphiques et chiffres)"],
-  lang_label:["Lingua","Language","Langue"], home_btn:["Home","Home","Accueil"], wl_gyro:["Tocca il quadrante per usare il sensore del telefono","Tap the dial to use the phone sensor","Touchez le cadran pour utiliser le capteur"],
+  ov_save:["Salva in archivio","Save to archive","Enregistrer dans l'archive"], lang_label:["Lingua","Language","Langue"], home_btn:["Home","Home","Accueil"], wl_gyro:["Tocca il quadrante per usare il sensore del telefono","Tap the dial to use the phone sensor","Touchez le cadran pour utiliser le capteur"],
   wl_tag:["Analisi dei log di volo · Jeti · GPS","Flight-log analysis · Jeti · GPS","Analyse des logs de vol · Jeti · GPS"], wl_k1:["Leggi dati","Read data","Lire"], wl_k2:["Archivio","Archive","Archives"], wl_arch_all:["Tutti i voli salvati","All saved flights","Tous les vols"], wl_k3:["Voli salvati","Saved flights","Vols"],
   wl_eyebrow:["Benvenuto","Welcome","Bienvenue"], wl_title:["Analizza<br>i tuoi voli","Analyse<br>your flights","Analysez<br>vos vols"],
   wl_sub:["Log Jeti, GPS e archivio in un solo posto. Funziona anche senza internet; i voli li salvi dove vuoi: sul PC o su Google Drive.","Jeti logs, GPS and archive in one place. Works offline too; save your flights where you like: on the PC or on Google Drive.","Logs Jeti, GPS et archive au même endroit. Fonctionne aussi hors ligne ; enregistrez vos vols où vous voulez : sur le PC ou sur Google Drive."],
@@ -1882,6 +1881,7 @@ function renderFlightHead(f){
   if(m.dateObj && m.dateKnown){ dline=m.dateObj.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"}); if(m.time) dline+=" · "+t("hour_at")+m.time; if(m.dateEst) dline+=" ("+t("date_est")+")"; }
   else if(m.time){ dline=t("hour_at")+m.time+t("date_unavail"); }
   else dline=t("dt_unavail");
+  { const ob=$("#ovSave"); if(ob) ob.hidden=!(DATA&&!isDemo); }
   $("#flightHead").innerHTML =
     `<span class="fh-model${model?'':' na'}">${model?escapeHtml(model):t("model_unknown")}</span>`+
     `<span class="fh-date">${escapeHtml(dline)}</span>`+
@@ -3385,6 +3385,7 @@ function renderArchFilters(){
     sel.innerHTML=`<option value="">${t("ar_all")}</option>`+vals.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
     sel.value=archF[key]; };
   fill($("#arFModel"),"model");
+  const tg=$("#arFTag"); if(tg){ tg.hidden=!archF.model; tg.textContent=archF.model?(archF.model+"  ✕"):""; tg.title=t("ar_all"); }
 }
 function renderArchList(){
   const el=$("#arList"); let L=archFiltered();
@@ -3529,6 +3530,7 @@ $("#mdBody").addEventListener("click",e=>{ const o=e.target.closest("button[data
   const b=e.target.closest("button[data-mdf]"); if(b){ archF.model=b.dataset.mdf; showSub("ar","ls"); renderArchFilters(); renderArchList(); const l=$("#arList"); if(l&&l.scrollIntoView) l.scrollIntoView({behavior:"smooth",block:"start"}); } });
 /* v1.49 · stampa / PDF dell'Analisi volo (il CSS @media print lascia solo questa pagina, su fondo bianco) */
 $("#prBtn").addEventListener("click",()=>window.print());
+$("#ovSave").addEventListener("click",()=>{ goArchive(); showSub("ar","fold"); renderArchive(); const m=$("#arModel"); if(m){ m.scrollIntoView({block:"center"}); try{ m.focus({preventScroll:true}); }catch(e){} } });
 function renderArchive(){ renderModels(); renderArchFolder(); renderArchSave(); renderArchFilters(); renderArchList(); renderCompare(); renderTrend(); try{ renderWelcome(); }catch(e){} }
 
 $("#arFolder").addEventListener("click",e=>{ const b=e.target.closest("button[data-ar]"); if(!b) return; const a=b.dataset.ar;
@@ -3545,6 +3547,7 @@ $("#arList").addEventListener("click",e=>{
   const o=e.target.closest("button[data-open]"); if(o) return archOpen(o.dataset.open);
   const d=e.target.closest("button[data-del]"); if(d) archDelete(d.dataset.del);
 });
+$("#arFTag").addEventListener("click",()=>{ archF.model=""; renderArchFilters(); renderArchList(); });
 $("#arFModel").addEventListener("change",e=>{ archF.model=e.target.value; renderArchList(); });
 $("#tdModel").addEventListener("change",renderTrend); $("#tdMetric").addEventListener("change",renderTrend);
 ["#cmpVar","#cmpAlign","#cmpWin"].forEach(s=>$(s).addEventListener("change",renderCompare));
