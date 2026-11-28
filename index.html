@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-82vnI2KSjXlWSZNY0GcfmDdDooH4LhYDyN4qio7DE/A='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BwuB8M+Gb1llIVu7/Bob5izmIoR+b2K9JgCkvm5HY6g='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -732,7 +732,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.12</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.13</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -3533,7 +3533,7 @@ function renderModels(){
 $("#mdTabM").addEventListener("click",()=>{ mdMode="m"; renderModels(); });
 $("#mdTabT").addEventListener("click",()=>{ mdMode="t"; renderModels(); });
 $("#mdBody").addEventListener("click",e=>{ const o=e.target.closest("button[data-open]"); if(o) return archOpen(o.dataset.open);
-  const b=e.target.closest("button[data-mdf]"); if(b){ archF.model=b.dataset.mdf; renderArchFilters(); renderArchList(); const l=$("#arList"); if(l&&l.scrollIntoView) l.scrollIntoView({behavior:"smooth",block:"start"}); } });
+  const b=e.target.closest("button[data-mdf]"); if(b){ archF.model=b.dataset.mdf; showSub("ar","ls"); renderArchFilters(); renderArchList(); const l=$("#arList"); if(l&&l.scrollIntoView) l.scrollIntoView({behavior:"smooth",block:"start"}); } });
 /* v1.49 · stampa / PDF dell'Analisi volo (il CSS @media print lascia solo questa pagina, su fondo bianco) */
 $("#prBtn").addEventListener("click",()=>window.print());
 function renderArchive(){ renderModels(); renderArchFolder(); renderArchSave(); renderArchFilters(); renderArchList(); renderCompare(); renderTrend(); try{ renderWelcome(); }catch(e){} }
@@ -3998,16 +3998,21 @@ const gdSave=()=>{ try{ localStorage.setItem("fd_drive",JSON.stringify(gd)); }ca
 const gdOk=()=>!!gd.tok&&gd.exp>Date.now()+60000;
 let lastFiles=[];                                       // file aperti dal computer / telefono (per «Salva sul Drive»)
 $("#file").addEventListener("change",e=>{ const fs=[...e.target.files].slice(0,2); if(fs.length) lastFiles=fs; },true);
-function gdConnect(){ gd.state=Math.random().toString(36).slice(2)+Date.now().toString(36); gdSave();
-  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GD.cid,redirect_uri:location.origin+location.pathname.replace(/index\.html$/,""),
-    response_type:"token",scope:GD.scope,include_granted_scopes:"true",state:gd.state}).toString(); }
+function gdAuthUrl(silent){ return "https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams(Object.assign({client_id:GD.cid,redirect_uri:location.origin+location.pathname.replace(/index\.html$/,""),
+    response_type:"token",scope:GD.scope,include_granted_scopes:"true",state:gd.state},silent?{prompt:"none"}:{},(silent&&gd.hint)?{login_hint:gd.hint}:{})).toString(); }
+function gdNewState(){ gd.state=Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function gdConnect(){ gdNewState(); delete gd.silent; gdSave(); location.href=gdAuthUrl(false); }
 let gdBack=false;
 (()=>{ const h=location.hash; if(!/(^|[#&])(access_token|error)=/.test(h)) return;
   const q=new URLSearchParams(h.slice(1)); history.replaceState(null,"",location.pathname+location.search);
-  const ok=gd.state&&q.get("state")===gd.state; delete gd.state;
-  if(ok&&q.get("access_token")){ gd.tok=q.get("access_token"); gd.exp=Date.now()+(+q.get("expires_in")||3600)*1000; gd.err=null; gdBack=true; }
-  else gd.err="auth";
+  const ok=gd.state&&q.get("state")===gd.state, silent=!!gd.silent; delete gd.state; delete gd.silent;
+  if(ok&&q.get("access_token")){ gd.tok=q.get("access_token"); gd.exp=Date.now()+(+q.get("expires_in")||3600)*1000; gd.err=null; gdBack=!silent; }
+  else if(!silent) gd.err="auth";
   gdSave(); })();
+/* connessione automatica: se il Drive era già collegato e il token (dura 1 ora) è scaduto, si rinnova in silenzio con prompt=none, una volta per avvio */
+(()=>{ if(!gd.dir||gdOk()||gdBack||/(^|[#&])(access_token|error)=/.test(location.hash)||!/^https:$/.test(location.protocol)) return;
+  try{ if(sessionStorage.getItem("fd_gds")) return; sessionStorage.setItem("fd_gds","1"); }catch(e){ return; }
+  gdNewState(); gd.silent=1; gdSave(); location.replace(gdAuthUrl(true)); })();
 async function gdF(u,opt){ opt=opt||{};
   const r=await fetch(GD.api+u,Object.assign({},opt,{headers:Object.assign({Authorization:"Bearer "+gd.tok},opt.headers||{})}));
   if(r.status===401){ gd.tok=null; gdSave(); throw new Error("auth"); }
@@ -4073,6 +4078,7 @@ $("#drvList").addEventListener("click",async e=>{ const b=e.target.closest(".drv
     if(cur && cur._kind!==f._kind && confirm(t("mg_ask"))){ if(tryMerge(cur,f,cur._src+" + "+f._src)) return; }
     showFrame(f,f._src);
   }catch(err){ drvFail(err); } });
+if(gdOk()&&!gd.hint) gdF("/drive/v3/about?fields=user(emailAddress)").then(r=>r.json()).then(j=>{ if(j&&j.user&&j.user.emailAddress){ gd.hint=j.user.emailAddress; gdSave(); } }).catch(()=>{});
 if(gdBack){ const a=gd.after; delete gd.after; gdSave();   // di ritorno da Google: riapre la finestra da cui si era partiti
   setTimeout(()=>{ if(a==="ar") goArchive(); else drvOpen(); },300); }
 
