@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SaMz5CQpB3yIwyg+Xa1kffREfjLExpV5qrakQc55Bmo='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AqQ+VjQPl9UZ7hUc09Q+Rh81VDaZ8EaBhlQbG+nkVts='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -688,6 +688,8 @@
   .acc-h .fic{width:34px;height:34px;border-radius:50%;background:rgba(11,26,43,.55);display:flex;align-items:center;justify-content:center;flex:none;color:#58b4ff}
   .acc-h .acc-t{flex:1}.acc-h .acc-c{font-size:16px;transition:transform .25s;opacity:.85}
   .acc-h.open{background:linear-gradient(#3fe283,#14a74f)}.acc-h.open .fic{color:#fff}.acc-h.open .acc-c{transform:rotate(180deg)}
+  #arList tr[data-k]{cursor:pointer}
+  @media(max-width:860px){ #arList th:nth-child(2),#arList td:nth-child(2),#arList th:nth-child(n+6):nth-child(-n+12),#arList td:nth-child(n+6):nth-child(-n+12){display:none} #arList td.act,#arList th:last-child{white-space:nowrap;position:sticky;right:0;background:var(--surface-2);box-shadow:-8px 0 8px -6px rgba(0,0,0,.5)} #arList th,#arList td{padding:7px 4px;font-size:.74rem} #arList td.act button{padding:5px 8px;font-size:.78rem} }
   .subhide{display:none!important}
   .vpbtn{margin-left:auto}
   .grlayout.vp-off{grid-template-columns:minmax(0,1fr)}
@@ -721,7 +723,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.29</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.33</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -3393,7 +3395,7 @@ function renderArchList(){
   if(archSortScore) L=L.slice().sort((a,b)=>(num(b.sum.score)?b.sum.score:-1)-(num(a.sum.score)?a.sum.score:-1));
   if(!L.length){ el.innerHTML=`<p class="empty">${ARCH.length?"—":t("ar_empty")}</p>`; return; }
   const rows=L.map(e=>{ const s=e.sum, f=escapeHtml(e.key), sel=archSel.has(e.key);
-    return `<tr class="${sel?"sel":""}${DATA&&DATA._arch===e.key?" cur":""}">
+    return `<tr data-k="${f}" class="${sel?"sel":""}${DATA&&DATA._arch===e.key?" cur":""}">
       <td><input type="checkbox" data-sel="${f}"${sel?" checked":""} aria-label="${escapeHtml(archLabel(e))}"></td><td class="where" title="${e.where==="drv"?"Google Drive":"PC"}">${e.where==="drv"?"☁":"💻"}</td>
       <td class="mono txt">${archDate(e)}</td><td class="txt">${escapeHtml(e.model||"—")}</td>
       <td class="mono"><b>${num(s.score)?Math.round(s.score):"—"}</b></td><td class="mono">${hhmmss(s.dur)}</td><td class="mono">${fmt(s.altMax,0)}</td><td class="mono">${s.nClimbs}</td>
@@ -3548,7 +3550,8 @@ $("#arList").addEventListener("change",e=>{
 $("#arList").addEventListener("click",e=>{
   if(e.target.closest("[data-sortidx]")){ archSortScore=!archSortScore; renderArchList(); return; }
   const o=e.target.closest("button[data-open]"); if(o) return archOpen(o.dataset.open);
-  const d=e.target.closest("button[data-del]"); if(d) archDelete(d.dataset.del);
+  const d=e.target.closest("button[data-del]"); if(d) return archDelete(d.dataset.del);
+  const r=e.target.closest("tr[data-k]"); if(r&&!e.target.closest("input,button,a,label")) archOpen(r.dataset.k);   // un tocco sulla riga apre il volo
 });
 $("#arFTag").addEventListener("click",()=>{ archF.model=""; renderArchFilters(); renderArchList(); });
 $("#arFModel").addEventListener("change",e=>{ archF.model=e.target.value; renderArchList(); });
