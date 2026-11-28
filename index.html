@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BwuB8M+Gb1llIVu7/Bob5izmIoR+b2K9JgCkvm5HY6g='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PJBiTbdETYCr3nRPFB94MuVs8ycnwhF6mrozQU3a/eg='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -732,7 +732,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.13</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.14</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -1110,6 +1110,7 @@
       <button class="helpclose" id="drvClose" aria-label="×">×</button>
       <h3>Google Drive · RZ Dati / voli</h3>
       <p class="drvst" id="drvSt"></p>
+      <p class="drvst" id="drvDbg" style="font-size:.7rem;opacity:.7"></p>
       <div class="drvbtns">
         <button class="filebtn" id="drvConnect" type="button" data-i18n="drv_connect">Collega Google Drive</button>
         <button class="filebtn" id="drvUp" type="button"></button>
@@ -4005,13 +4006,14 @@ function gdConnect(){ gdNewState(); delete gd.silent; gdSave(); location.href=gd
 let gdBack=false;
 (()=>{ const h=location.hash; if(!/(^|[#&])(access_token|error)=/.test(h)) return;
   const q=new URLSearchParams(h.slice(1)); history.replaceState(null,"",location.pathname+location.search);
-  const ok=gd.state&&q.get("state")===gd.state, silent=!!gd.silent; delete gd.state; delete gd.silent;
+  const ok=gd.state&&q.get("state")===gd.state, silent=!!gd.silent; delete gd.state; delete gd.silent; gd.dbg=new Date().toLocaleTimeString()+" ritorno da Google ("+(silent?"automatico":"manuale")+"): "+(q.get("access_token")?(ok?"ok":"stato diverso"):"errore "+(q.get("error")||"?"));
   if(ok&&q.get("access_token")){ gd.tok=q.get("access_token"); gd.exp=Date.now()+(+q.get("expires_in")||3600)*1000; gd.err=null; gdBack=!silent; }
   else if(!silent) gd.err="auth";
   gdSave(); })();
 /* connessione automatica: se il Drive era già collegato e il token (dura 1 ora) è scaduto, si rinnova in silenzio con prompt=none, una volta per avvio */
-(()=>{ if(!gd.dir||gdOk()||gdBack||/(^|[#&])(access_token|error)=/.test(location.hash)||!/^https:$/.test(location.protocol)) return;
-  try{ if(sessionStorage.getItem("fd_gds")) return; sessionStorage.setItem("fd_gds","1"); }catch(e){ return; }
+(()=>{ gd.boot=new Date().toLocaleTimeString()+" avvio: cartella="+(gd.dir?"sì":"no")+", token="+(gdOk()?"valido":(gd.tok?"scaduto":"assente"))+(window.matchMedia&&matchMedia("(display-mode:standalone)").matches?", app installata":", browser"); gdSave();
+  if(!gd.dir||gdOk()||gdBack||/(^|[#&])(access_token|error)=/.test(location.hash)||!/^https:$/.test(location.protocol)) return;
+  try{ if(sessionStorage.getItem("fd_gds")){ gd.boot+=" (tentativo già fatto in questa sessione)"; gdSave(); return; } sessionStorage.setItem("fd_gds","1"); }catch(e){ return; }
   gdNewState(); gd.silent=1; gdSave(); location.replace(gdAuthUrl(true)); })();
 async function gdF(u,opt){ opt=opt||{};
   const r=await fetch(GD.api+u,Object.assign({},opt,{headers:Object.assign({Authorization:"Bearer "+gd.tok},opt.headers||{})}));
@@ -4039,7 +4041,7 @@ async function gdPutFile(id,name,parent,blob){ const type=blob.type||"applicatio
   return (await r.json()).id; }
 async function gdUpload(file){ const dir=await gdVoli(), old=await gdFind(file.name,dir); return gdPutFile(old&&old.id,file.name,dir,file); }
 function drvMsg(txt,err){ const e=$("#drvSt"); e.textContent=txt; e.classList.toggle("err",!!err); }
-function drvButtons(){ const on=gdOk();
+function drvButtons(){ const on=gdOk(); const dg=$("#drvDbg"); if(dg) dg.textContent=[gd.boot,gd.dbg].filter(Boolean).join(" · ");
   $("#drvConnect").hidden=on; $("#drvRefresh").hidden=!on; $("#drvOff").hidden=!(on||gd.dir);
   const up=$("#drvUp"); up.hidden=!(on&&lastFiles.length); if(lastFiles.length) up.textContent=t("drv_up")+" "+lastFiles.map(f=>f.name).join(", "); }
 async function drvRefresh(){ drvButtons(); const L=$("#drvList"); L.innerHTML="";
