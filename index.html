@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PJBiTbdETYCr3nRPFB94MuVs8ycnwhF6mrozQU3a/eg='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7yOUtOWVLSVQyVsMbioEh2GIEtvhj+0vl8OnKLbEMAQ='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -732,7 +732,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.14</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.15</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -2887,7 +2887,7 @@ function welcomeOn(){ try{ return localStorage.getItem("fd_welcome")!=="0"; }cat
 function introWelcome(){ const w=$("#welcome"); if(!w) return; w.classList.remove("intro"); if(animOn()){ void w.offsetWidth; w.classList.add("intro"); } }
 function hideWelcome(){ const w=$("#welcome"); if(!w||w.hidden) return; w.hidden=true; const st=$("#wkStage"); if(st){ st.classList.remove("open"); st.querySelectorAll(".wkw.on").forEach(x=>x.classList.remove("on")); } document.body.style.overflow=""; }
 function showWelcome(){ const w=$("#welcome"); if(!w) return; renderWelcome(); introWelcome(); w.hidden=false; document.body.style.overflow="hidden"; w.scrollTop=0; }
-function goArchive(model){ hideWelcome(); if(model!==undefined){ archF.model=model; } const tb=document.querySelector('.tab[data-p="ar"]'); if(tb) tb.click(); showSub("ar",model?"ls":subCur.ar); renderArchive(); }
+function goArchive(model){ hideWelcome(); if(gdOk()&&!archDrvBusy&&!ARCH_DRV.length) archReloadDrive(); if(model!==undefined){ archF.model=model; } const tb=document.querySelector('.tab[data-p="ar"]'); if(tb) tb.click(); showSub("ar",model?"ls":subCur.ar); renderArchive(); }
 function renderWelcome(){
   if(!$("#welcome")) return;
   const ver=$(".ver").textContent; $("#wlVer").textContent=ver; $("#wlVer2").textContent="RZ Flight Dashboard · "+ver; $("#wkLogo").innerHTML=$("#logo").innerHTML;
@@ -3252,6 +3252,9 @@ async function archPick(){
   try{ archDir=await window.showDirectoryPicker({id:"rz-voli",mode:"readwrite"}); }catch(e){ return; }   // annullato
   await kvSet("archDir",archDir); archPerm="granted"; archSel.clear(); await archReload();
 }
+/* permesso della cartella sul PC: il browser lo richiede con un gesto dell'utente; lo chiediamo al primo clic nell'app (con «Consenti a ogni visita» non ricompare) */
+let archPermTried=false;
+document.addEventListener("click",()=>{ if(archPermTried) return; if(ARCH_OK&&archDir&&archPerm==="prompt"){ archPermTried=true; archReconnect(); } },true);
 async function archReconnect(){
   try{ archPerm=await archDir.requestPermission({mode:"readwrite"}); }catch(e){ archPerm="denied"; }
   if(archPerm==="granted") await archReload(); else renderArchive();
