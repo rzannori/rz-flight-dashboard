@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AqQ+VjQPl9UZ7hUc09Q+Rh81VDaZ8EaBhlQbG+nkVts='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c1FzoMP0scRG+wjAGIIRDHaLXXnJz02u7R7KN+AQx6U='; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Flight Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -723,7 +723,7 @@
   <div class="top">
     <div class="left"></div>
     <div class="center">
-      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.33</span></div>
+      <div class="apptitle"><svg class="rzmark" width="40" height="40" viewBox="0 0 400 400" aria-hidden="true"><use href="#rzI"/></svg><span>RZ Flight Dashboard</span> <span class="ver">v2.0.34</span></div>
       <div class="crumb" id="crumb"></div>
       <div class="appsub" id="modelLine" data-i18n="tagline">analisi log di volo</div>
     </div>
@@ -3069,33 +3069,63 @@ function renderAll(){
 }
 
 /* ---------- demo data ---------- */
-function makeDemo(){
-  // synthetic ~9 min flight, one motor climb + thermal — clearly flagged as demo
-  const DT=0.2, dur=540, N=Math.floor(dur/DT), t=[], alt=[],ibat=[],rpm=[],ubat=[],vario=[],cap=[],tesc=[];
-  let a=0, c=0, te=34, prevA=0;
-  for(let i=0;i<N;i++){ const s=i*DT; t.push(+s.toFixed(1));
-    let on = s>2 && s<17;
-    let ib = on? (s<3.5? (s-2)/1.5*46 : 46-(s-3.5)*0.9) : 0.3;
-    if(ib<0)ib=0.3;
-    let r = on? Math.min(12800, (s-2)*5200) : 0;
-    if(on){ a += (6 + Math.sin(s)*0.4)*DT*7.5/7.5; } // ~ climb
-    else {
-      // thermal + sink pattern
-      const lift = 1.6*Math.sin(s/38) + 0.8*Math.sin(s/13+1) - 0.5;
-      a += lift*DT*3;
-    }
-    a=Math.max(0,a);
-    const v=(a-prevA)/DT; prevA=a;
-    let u = on? 15.9 - ib*0.03 - (s>10?0.3:0) : 16.6;
-    c += ib*DT/3600*1000;
-    te += on? 0.03 : -0.015; te=Math.max(33,Math.min(58,te));
-    alt.push(+a.toFixed(1)); ibat.push(+ib.toFixed(1)); rpm.push(Math.round(r));
-    ubat.push(+u.toFixed(2)); vario.push(+v.toFixed(2)); cap.push(Math.round(c)); tesc.push(Math.round(te));
+function demoCore(){
+  // volo dimostrativo sintetico (~13 min): salita a motore, termiche (cerchi), planate a varie velocità con la polare
+  // di un alianti da ~3,5 m, vento da ovest. Sink(v)=A/v+B·v³ (min 0,48 m/s a 33 km/h). Tutto deterministico.
+  const DT=0.2, G=9.81, A_=3.31, B_=1.541e-4, sink=v=>A_/Math.max(v,4)+B_*v*v*v;
+  let seed=12345; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+  const noise=a=>(rnd()-0.5)*2*a;
+  const LAT0=42.0000, LON0=12.5000, kLat=111320, kLon=111320*Math.cos(LAT0*Math.PI/180), EL=212;
+  const wx=1.4, wy=0.3;                                   // vento (verso est), m/s
+  const R=30;                                             // raggio dei cerchi in termica
+  const sched=[                                           // [fine s, tipo, km/h, portanza al centro]
+    [30,"motor",44,0],[62,"cruise",46,0],[150,"th",40,3.6],[190,"cruise",62,0],[270,"th",40,4.4],[300,"cruise",82,0],[330,"cruise",36,0],
+    [440,"th",40,3.2],[480,"cruise",56,0],[540,"cruise",72,0],[600,"cruise",42,0],[660,"th",40,3.9],[700,"cruise",52,0]
+  ];
+  const t=[],alt=[],ibat=[],rpm=[],ubat=[],cap=[],tesc=[],spd=[],lat=[],lon=[],crs=[],sat=[],hdop=[],msl=[],vario=[];
+  let x=0,y=0,th=270*Math.PI/180,v=0,h=0,c=0,te=34,si=0,cx=0,cy=0,L0=0,i=0,done=false,hLast=0;
+  const hist=[];
+  while(!done&&i<20000){
+    const s=i*DT; while(si<sched.length-1&&s>=sched[si][0]){ si++; const q=sched[si]; if(q[1]==="th"){ cx=x+R*Math.cos(th); cy=y-R*Math.sin(th); L0=q[3]; } }
+    const [,typ,vk,lf]=sched[si]; const vt=(s<3?0:vk/3.6);
+    const vOld=v; v+=(vt-v)*DT/3; if(s<3) v=Math.max(0,(s/3)*11);
+    // direzione
+    let dth=0;
+    if(typ==="th"){ dth=v/R; } else if(typ==="motor"&&s>10){ dth=0.17; }
+    else { const dx=-x,dy=-y,d=Math.hypot(dx,dy); let want=th;
+      if(d>200) want=Math.atan2(dx,dy); else if(typ==="cruise"&&(i%400===0)) want=th+(rnd()-0.5)*1.0;
+      let dd=((want-th+Math.PI*3)%(2*Math.PI))-Math.PI; dth=Math.max(-0.3,Math.min(0.3,dd*0.6)); }
+    th+=dth*DT; th=((th%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+    // portanza dell'aria
+    let lift=0;
+    if(typ==="th"){ cx+=wx*DT; cy+=wy*DT; const d=Math.hypot(x-cx,y-cy); lift=L0*Math.exp(-Math.pow(d/(R*1.15),2)); }
+    lift+=0.28*Math.sin(s/9.3)+0.22*Math.sin(s/4.1+1)-0.12;
+    // quota
+    let dh;
+    if(typ==="motor"&&s>=2) dh=(5.4+Math.sin(s)*0.3)*DT; else if(s<2) dh=0; else dh=(lift-sink(v)-(v/G)*(v-vOld)/DT)*DT;
+    h=Math.max(0,h+dh); if(s<2) h=0;
+    x+=(v*Math.sin(th)+wx*(h>0.5?1:0))*DT; y+=(v*Math.cos(th)+wy*(h>0.5?1:0))*DT;
+    // motore
+    const on=typ==="motor"&&s>2;
+    let ib=on?(s<3.5?(s-2)/1.5*46:46-(s-3.5)*0.9):0.3; if(ib<0.3)ib=0.3;
+    const r=on?Math.min(12800,(s-2)*5200):0;
+    const u=on?15.9-ib*0.03-(s>10?0.3:0):16.6; c+=ib*DT/3600*1000; te+=on?0.03:-0.012; te=Math.max(33,Math.min(58,te));
+    t.push(+s.toFixed(1)); alt.push(+(h+noise(0.08)).toFixed(1)); ibat.push(+ib.toFixed(1)); rpm.push(Math.round(r)); ubat.push(+(u+noise(0.02)).toFixed(2));
+    cap.push(Math.round(c)); tesc.push(Math.round(te)); spd.push(+Math.max(0,v*3.6+noise(0.35)).toFixed(1));
+    lat.push(+(LAT0+y/kLat).toFixed(7)); lon.push(+(LON0+x/kLon).toFixed(7));
+    crs.push(Math.round(((Math.atan2(v*Math.sin(th)+wx,v*Math.cos(th)+wy)*180/Math.PI)+360)%360)); sat.push(11+(i%700<350?0:1)); hdop.push(+(0.9+noise(0.05)).toFixed(1)); msl.push(+(EL+h).toFixed(1));
+    hist.push(h); const j=hist.length-1, k=Math.max(0,j-5); vario.push(+((hist[j]-hist[k])/((j-k||1)*DT)+noise(0.05)).toFixed(2));
+    if(s>sched[sched.length-1][0]&&h<=0.4) done=true;
+    i++;
   }
-  const mk=(unit,vals)=>({unit,vals});
-  const f={t,dur,model:"Precision 2",meta:{dateObj:new Date(2026,8,5,11,9,54),time:"11:09:54",dateKnown:true},DT,series:{
-    "Rel. altit":mk("m",alt),"IBat":mk("A",ibat),"RPM":mk("rpm",rpm),
-    "UBat":mk("V",ubat),"Vario":mk("m/s",vario),"Cap.":mk("mAh",cap),"TempESC":mk("°C",tesc)
+  return {DT,t,alt,ibat,rpm,ubat,cap,tesc,spd,lat,lon,crs,sat,hdop,msl,vario,dur:t[t.length-1]};
+}
+function makeDemo(){
+  const d=demoCore(), mk=(unit,vals)=>({unit,vals});
+  const f={t:d.t,dur:d.dur,model:"Pike Precision 2 Demo",meta:{dateObj:new Date(2026,8,5,11,9,54),time:"11:09:54",dateKnown:true},DT:d.DT,series:{
+    "Rel. altit":mk("m",d.alt),"Alt. MSL":mk("m",d.msl),"IBat":mk("A",d.ibat),"RPM":mk("rpm",d.rpm),
+    "UBat":mk("V",d.ubat),"Vario":mk("m/s",d.vario),"Cap.":mk("mAh",d.cap),"TempESC":mk("°C",d.tesc),
+    "Speed":mk("km/h",d.spd),"Lat":mk("°",d.lat),"Lon":mk("°",d.lon),"Course":mk("°",d.crs),"Sat":mk("",d.sat),"HDOP":mk("",d.hdop)
   }};
   computeDerived(f); detectClimbs(f); return f;
 }
