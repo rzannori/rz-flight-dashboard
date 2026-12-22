@@ -5,7 +5,7 @@ Nessuna dipendenza, nessun build per usarla: è un unico file `.html` che gira *
 È anche una **PWA**: da iPhone/iPad/Android si installa sulla schermata Home e funziona senza rete.
 
 - Versione in sviluppo (ramo `v2`): **v2.0** · ultima versione 1.x: **v1.51**, congelata sul ramo `v1-stable`
-- **Guida d'uso e installazione (PC, iPhone, Android): [GUIDA.md](GUIDA.md)**
+- **Guida d'uso e installazione (PC, iPhone, Android): [GUIDA.md](GUIDA.md)** · **Parte hardware (registratori, GPS RZ con Arduino): [HARDWARE.md](HARDWARE.md)**
 - Online (installabile come app): https://rzannori.github.io/rz-flight-dashboard/
 - File di riferimento: `index.html` (versioni marcate con tag git `vX.Y`)
 - Autore/owner: Roberto (RZ) — progetto personale modellismo

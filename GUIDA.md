@@ -50,5 +50,5 @@ Indirizzo: **https://rzannori.github.io/rz-flight-dashboard/**
 - **Drive chiede di ricollegarsi**: premi *Collega Google Drive*; in fondo alla finestra del Drive c'è una riga di diagnostica da inviare per capire il motivo.
 - **Cartella sul PC «Riconnetti»**: è il browser che chiede conferma; usa il Drive se vuoi evitarlo.
 
-## 4. Parte hardware (bilancia con Arduino)
-Questa app **non contiene** la parte hardware della bilancia: nel progetto non ci sono né schemi né firmware. Vedi la nota di consegna: serve prima definire le caratteristiche della bilancia.
+## 4. Parte hardware
+Registratori di volo (Jeti, SM Modellbau GPS) e costruzione del **GPS RZ** con Arduino, GPS u-blox, barometro e microSD: vedi **[HARDWARE.md](HARDWARE.md)** (con schema dei collegamenti, schizzo Arduino in `hardware/rz-gps-logger/` e installazione nell'aliante).
